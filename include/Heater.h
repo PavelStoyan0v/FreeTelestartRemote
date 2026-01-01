@@ -14,46 +14,46 @@ public:
         VENTILATING
     };
 
-    Heater() : m_temp(0), m_state(State::OFF) {}
+    Heater() : m_temp(0), m_state(State::OFF), m_radioOn(true) {}
 
-    void setTemp(int temp) { m_temp = temp; }
-    void setState(State state) { m_state = state; }
+    bool setTemp(int temp) { 
+        if (m_temp != temp) {
+            m_temp = temp; 
+            return true;
+        }
+        return false;
+    }
+
+    bool setState(State state) { 
+        if (m_state != state) {
+            m_state = state; 
+            return true;
+        }
+        return false;
+    }
+
+    bool setRadio(bool on) { 
+        if (m_radioOn != on) {
+            m_radioOn = on; 
+            return true;
+        }
+        return false;
+    }
+
+    bool turnOn() { 
+        return setState(State::HEATING);
+    }
+    
+    bool turnOff() { 
+        return setState(State::OFF);
+    }
 
     int getTemp() const { return m_temp; }
     State getState() const { return m_state; }
-
-    void display(U8G2& u8g2) const {
-        u8g2.clearBuffer();
-        
-        // Draw Header
-        u8g2.setFont(STATUS_FONT);
-        u8g2.drawStr(0, 10, "Heater Status");
-        u8g2.drawHLine(0, 12, SCREEN_WIDTH);
-
-        // Draw Temperature
-        char tempStr[16];
-        snprintf(tempStr, sizeof(tempStr), "Coolant: %dC", m_temp);
-        u8g2.drawStr(HEATER_TEMP_X, HEATER_TEMP_Y, tempStr);
-
-        // Draw Status Text
-        const char* statusText = "OFF";
-        if (m_state == State::HEATING) statusText = "HEATING";
-        else if (m_state == State::VENTILATING) statusText = "VENTILATING";
-
-        u8g2.drawStr(HEATER_STATUS_X, HEATER_STATUS_Y, "Status:");
-        u8g2.drawStr(HEATER_STATUS_X + 50, HEATER_STATUS_Y, statusText);
-
-        // Draw Icon
-        if (m_state == State::HEATING) {
-            u8g2.drawXBMP(HEATER_ICON_X, HEATER_ICON_Y, 16, 16, kFlameIcon);
-        } else if (m_state == State::VENTILATING) {
-            u8g2.drawXBMP(HEATER_ICON_X, HEATER_ICON_Y, 16, 16, kVentilationIcon);
-        }
-
-        u8g2.sendBuffer();
-    }
+    bool isRadioOn() const { return m_radioOn; }
 
 private:
     int m_temp;
     State m_state;
+    bool m_radioOn;
 };
